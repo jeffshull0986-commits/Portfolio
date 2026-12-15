@@ -205,6 +205,9 @@ td.rk{font-family:'Oswald',sans-serif;font-weight:600;color:var(--stamp);width:2
 .cons-count{font-family:'Oswald',sans-serif;font-weight:600;color:var(--stamp);margin-left:auto;padding-left:8px}
 .cons-who{font-size:11px;line-height:1.35;color:var(--ink-soft);overflow-wrap:break-word;margin-top:1px}
 .cons-who.none{opacity:.55}
+.game.shut .side{opacity:.55}
+.game.shut .side[aria-pressed="true"]{opacity:1}
+.shut-tag{color:var(--stamp)}
 .hide{display:none !important}
 .empty{font-size:13.5px;color:var(--ink-soft);padding:14px 0}
 @media (max-width:400px){
@@ -375,6 +378,30 @@ function packKick(v){
   if (m[4] === "PM") h += 12;
   return DAYC.charAt(DAYS.indexOf(m[1])) + (h<10?"0":"") + h + m[3];
 }
+/* Each game can carry its own kickoff, and closes at it. A card without
+   them falls back to one deadline for the lot, as before. */
+function startOf(g){
+  if (!g || !g.start) return null;
+  var t = new Date(g.start).getTime();
+  return isFinite(t) ? t : null;
+}
+function anyStarts(gs){
+  for (var i=0;i<gs.length;i++) if (startOf(gs[i]) != null) return true;
+  return false;
+}
+function gameClosed(g){
+  var t = startOf(g);
+  return t != null && Date.now() >= t;
+}
+function kickText(g){
+  var t = startOf(g);
+  if (t == null) return g.kick || "";
+  try{
+    return new Date(t).toLocaleString([], { weekday:"short", hour:"numeric",
+             minute:"2-digit", timeZoneName:"short" }).replace(",", "");
+  }catch(e){ return g.kick || ""; }
+}
+
 function unpackKick(v){
   var m = String(v||"").match(/^([UMTWRFS])(\d{2})(\d{2})$/);
   if (!m) return v || "";
@@ -397,7 +424,7 @@ function encodeCard(c){
   var head = [c.week||"", packDue(c.due), "", ""]
     .map(function(f){ return String(f).replace(/[~|]/g,"-"); }).join("~");
   var rows = (c.games||[]).map(function(g){
-    return [g.away||"", g.home||"", g.fav||"h", (g.spread===""||g.spread==null)?"":g.spread, packKick(g.kick)]
+    return [g.away||"", g.home||"", g.fav||"h", (g.spread===""||g.spread==null)?"":g.spread, packKick(g.kick), packDue(g.start)]
       .map(function(f){ return String(f).replace(/[~|]/g,"-"); }).join("~");
   });
   return b64urlEncode([head].concat(rows).join("|"));
@@ -410,7 +437,7 @@ function decodeCard(s){
       week: head[0]||"", due: unpackDue(head[1]),
       games: parts.filter(Boolean).map(function(r){
         var f = r.split("~");
-        return { away:f[0]||"", home:f[1]||"", fav:(f[2]==="a"?"a":"h"), spread:f[3]||"", kick:unpackKick(f[4]) };
+        return { away:f[0]||"", home:f[1]||"", fav:(f[2]==="a"?"a":"h"), spread:f[3]||"", kick:unpackKick(f[4]), start:unpackDue(f[5]||"") };
       })
     };
   }catch(e){ return null; }
@@ -558,7 +585,7 @@ function buildFromSlate(weekNo){
         due: picked[0] ? dueAbsolute(picked[0].date) : "",
         auto: true, weekNo: wk,
         games: picked.map(function(g){
-          return { away:g.away, home:g.home, fav:g.fav, spread:g.spread, kick:g.kick };
+          return { away:g.away, home:g.home, fav:g.fav, spread:g.spread, kick:g.kick, start:g.date };
         })
       };
     });
@@ -572,6 +599,34 @@ var sheetEntries = [];     // straight from the sheet, replaced on every read
 var pasted = [];           // read out of the chat, kept here because the sheet never saw them
 var lastRead = 0, refreshing = false, pollTimer = null;
 var cardKey = "";
+
+// A card kept beside the page, so a long slate has a short link
+var fileSlug = (location.search.match(/[?&]w=([A-Za-z0-9_-]{1,32})/) || [])[1] || "";
+
+function loadCardFile(slug){
+  $("weekSub").textContent = "Loading the card\u2026";
+  fetch("pickem-" + slug + ".json", { cache:"no-store" })
+    .then(function(r){ if (!r.ok) throw new Error("missing"); return r.json(); })
+    .then(function(c){
+      if (!c || !c.games || !c.games.length) throw new Error("empty");
+      card = {
+        week: c.week || "The Card",
+        due: c.due || "",
+        auto: false,                       // a filed card is fixed; nothing rebuilds over it
+        games: c.games.map(function(g){
+          return { away: g.away || "", home: g.home || "", fav: (g.fav === "a" ? "a" : "h"),
+                   spread: (g.spread == null ? "" : String(g.spread)), kick: g.kick || "",
+                   start: g.start || "" };
+        })
+      };
+      lsSet("pickem.card", JSON.stringify(card));
+      cardKey = keyForCard(); loadRound(); loadPicks();
+      renderPicks(); restoreFromSheet();
+    })
+    .catch(function(){
+      $("weekSub").textContent = "Couldn't load that card \u2014 ask for the link again.";
+    });
+}
 
 function cardParam(){
   // ?c= is what we hand out now; #c= stays readable for links already sent
@@ -630,11 +685,18 @@ function renderPicks(){
   $("weekSub").textContent = gs.length + (gs.length===1?" game":" games") + " against the spread. Tap the side you like.";
 
   var stamp = $("deadlineStamp");
-  var locked = false;
-  if (card.due){
+  var perGame = anyStarts(gs), locked = false, stillOpen = gs.length;
+  if (perGame){
+    stillOpen = gs.filter(function(g){ return !gameClosed(g); }).length;
+    stamp.textContent = stillOpen
+      ? stillOpen + " still open"
+      : "All games closed";
+    stamp.classList.toggle("late", !stillOpen);
+  } else if (card.due){
     var due = new Date(card.due);
     if (!isNaN(due)){
       locked = Date.now() > due.getTime();
+      stillOpen = locked ? 0 : gs.length;
       stamp.textContent = locked ? "Picks closed" : "Due " + due.toLocaleString([],
         { weekday:"short", hour:"numeric", minute:"2-digit", timeZoneName:"short" });
       stamp.classList.toggle("late", locked);
@@ -644,9 +706,13 @@ function renderPicks(){
   var list = $("gameList"); list.innerHTML = "";
   gs.forEach(function(g, i){
     var li = el("li","game");
+    var shut = perGame ? gameClosed(g) : locked;
+    if (shut) li.classList.add("shut");
     var meta = el("div","game-meta");
     meta.appendChild(el("span","num", String(i+1)));
-    if (g.kick) meta.appendChild(el("span","kick", g.kick));
+    var when = kickText(g);
+    if (when) meta.appendChild(el("span","kick", when));
+    if (shut) meta.appendChild(el("span","kick shut-tag", perGame ? "kicked off" : "closed"));
     li.appendChild(meta);
 
     var mu = el("div","matchup");
@@ -655,7 +721,7 @@ function renderPicks(){
       var b = el("button","side");
       b.type = "button";
       b.setAttribute("aria-pressed", picks[i] === slot ? "true" : "false");
-      if (locked) b.disabled = true;
+      if (shut) b.disabled = true;
       b.appendChild(el("span","tm", slot==="a" ? g.away : g.home));
       b.appendChild(el("span","ln", lineFor(g, slot)));
       b.addEventListener("click", function(){
@@ -671,19 +737,24 @@ function renderPicks(){
   });
 
   var made = gs.filter(function(_,i){ return picks[i]; }).length;
+  var openLeft = gs.filter(function(g,i){ return !picks[i] && !(perGame ? gameClosed(g) : locked); }).length;
   var done = made === gs.length && gs.length > 0;
+  var ready = perGame ? (made > 0) : done;      // a closed game can never be picked, so don't wait for it
   $("progress").innerHTML = done
     ? "<b>Card complete.</b> Post it before kickoff."
-    : "<b>" + made + " of " + gs.length + "</b> picked";
+    : "<b>" + made + " of " + gs.length + "</b> picked" +
+      (perGame && openLeft ? " · " + openLeft + " still to make" : "");
   var toSheet = !!endpoint() && !sheetFailed;
   $("submitSheet").classList.toggle("hide", !toSheet);
   $("sendTg").classList.toggle("hide", toSheet);
   $("copyPicks").classList.toggle("hide", toSheet);
-  $("submitSheet").disabled = !done || locked || submitting;
-  $("sendTg").disabled = !done || locked;
-  $("copyPicks").disabled = !done;
+  $("submitSheet").disabled = !ready || submitting;
+  $("sendTg").disabled = !ready;
+  $("copyPicks").disabled = !ready;
   if (submitted){
-    $("submitSheet").textContent = "Card turned in — change a pick to resend";
+    $("submitSheet").textContent = perGame
+      ? "Turned in — pick more later and send again"
+      : "Card turned in — change a pick to resend";
   } else if (submitting){
     $("submitSheet").textContent = "Sending…";
   } else {
@@ -1113,7 +1184,8 @@ function field(label, val, onChange, type, ph){
 function commitCard(skipEditor){
   lsSet("pickem.card", JSON.stringify(card));
   var gs = liveGames();
-  var link = location.origin + location.pathname + "?c=" + encodeCard(card);
+  var link = location.origin + location.pathname +
+             (fileSlug ? "?w=" + fileSlug : "?c=" + encodeCard(card));
   $("shareLink").textContent = link;
   var missing = gs.filter(function(g){ return g.spread==="" || g.spread==null; }).length;
   var bits = [gs.length + " of 10 games set"];
@@ -1625,11 +1697,16 @@ $("importSeason").addEventListener("click", function(){
 applyCommishDoor();
 show("picks");
 flushOutbox();
-restoreFromSheet();
+
+if (fileSlug){
+  loadCardFile(fileSlug);
+} else {
+  restoreFromSheet();
+}
 
 // A card that came from a link is frozen. A hand-built one is the commissioner's.
 // Anything else builds itself from this week's slate.
-if (!fromLink() && card.auto !== false){
+if (!fileSlug && !fromLink() && card.auto !== false){
   runBuilder(null).catch(function(){});
 }
 })();
