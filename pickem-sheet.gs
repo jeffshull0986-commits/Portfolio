@@ -30,7 +30,7 @@ var CARDS_NAME = 'Cards';
 var RESULTS_NAME = 'Results';
 var LEDGER_NAME = 'Ledger';
 var LOG_NAME   = 'Log';
-var MAX_GAMES  = 12;
+var MAX_GAMES  = 40;   // a bowl card runs to 37; raising this re-shapes the Picks tab
 var LOG_LIMIT  = 300;   // rows handed back to the commissioner's Trouble panel
 
 /* ---------------------------------------------------------------- write */
@@ -367,11 +367,61 @@ function removeExisting_(sh, week, name) {
   }
 }
 
-function picksSheet_() {
+function picksHeader_() {
   var head = ['Submitted', 'Card', 'Player'];
   for (var i = 1; i <= MAX_GAMES; i++) head.push('Game ' + i);
   head.push('Flag', 'Card id');
-  return sheet_(SHEET_NAME, head);
+  return head;
+}
+
+function picksSheet_() {
+  var sh = sheet_(SHEET_NAME, picksHeader_());
+  widenPicks_(sh);          // rows written under a narrower card are moved across once
+  return sh;
+}
+
+/**
+ * Picks are read by position, so raising MAX_GAMES moves the Flag and Card id
+ * columns and would leave older rows holding them where a pick now belongs.
+ * This puts every row into the current shape. It runs once, on the first use
+ * after the change, and does nothing from then on. Running it by hand from the
+ * editor is harmless. Sheet > File > Version history undoes it if needed.
+ */
+function widenPicks_(sh) {
+  var head = picksHeader_();
+  var width = sh.getLastColumn();
+  if (width < 4) return '';
+
+  var cur = sh.getRange(1, 1, 1, width).getValues()[0].map(function (v) { return String(v).trim(); });
+  var flagAt = cur.indexOf('Flag'), idAt = cur.indexOf('Card id');
+  if (flagAt < 0 || idAt < 0) return '';                                   // nothing to go by
+  if (flagAt === head.length - 2 && idAt === head.length - 1) return '';   // already right
+
+  var rows = sh.getLastRow() > 1 ? sh.getRange(2, 1, sh.getLastRow() - 1, width).getValues() : [];
+  var out = [];
+  for (var r = 0; r < rows.length; r++) {
+    var from = rows[r], line = [];
+    for (var c = 0; c < head.length; c++) line.push('');
+    line[0] = from[0]; line[1] = from[1]; line[2] = from[2];
+    for (var g = 3; g < flagAt && (g - 3) < MAX_GAMES; g++) line[g] = from[g];
+    line[head.length - 2] = from[flagAt];
+    line[head.length - 1] = from[idAt];
+    out.push(line);
+  }
+
+  ensureColumns_(sh, head.length);
+  sh.clear();
+  sh.getRange(1, 1, 1, head.length).setValues([head]).setFontWeight('bold');
+  if (out.length) sh.getRange(2, 1, out.length, head.length).setValues(out);
+  sh.setFrozenRows(1);
+  log_('info', '', '', 'Picks tab reshaped for ' + MAX_GAMES + ' games; ' + out.length + ' row(s) moved', '', '');
+  return 'moved ' + out.length;
+}
+
+/** Run from the editor if you would rather do the move yourself than wait for the first submission. */
+function reshapePicksTab() {
+  var done = widenPicks_(picksSheet_());
+  return done ? done + ' row(s) moved into the wider layout.' : 'Nothing to move.';
 }
 function cardsSheet_()   { return sheet_(CARDS_NAME, ['Card', 'Card id', 'Games', 'Registered', 'By']); }
 function resultsSheet_() { return sheet_(RESULTS_NAME, ['Card', 'Who covered', 'Banked', 'Card id']); }
@@ -381,17 +431,35 @@ function logSheet_()   { return sheet_(LOG_NAME,   ['When', 'Level', 'Card', 'Pl
 function sheet_(name, head) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var sh = ss.getSheetByName(name) || ss.insertSheet(name);
+  ensureColumns_(sh, head.length);
   if (sh.getLastRow() === 0) {
     sh.appendRow(head);
     sh.setFrozenRows(1);
     sh.getRange(1, 1, 1, head.length).setFontWeight('bold');
-  } else if (sh.getLastColumn() < head.length) {
+  } else if (sh.getLastColumn() < head.length && isPrefix_(sh, head)) {
     // an older sheet from before these columns existed
     var from = sh.getLastColumn() + 1;
     var add = head.slice(from - 1);
     sh.getRange(1, from, 1, add.length).setValues([add]).setFontWeight('bold');
   }
   return sh;
+}
+
+/** A sheet's grid starts at 26 columns; a wide card needs more than that. */
+function ensureColumns_(sh, n) {
+  var have = sh.getMaxColumns();
+  if (have < n) sh.insertColumnsAfter(have, n - have);
+}
+
+/** True when the sheet's header is the start of this one, so appending is safe. */
+function isPrefix_(sh, head) {
+  var w = sh.getLastColumn();
+  if (w < 1 || w > head.length) return false;
+  var cur = sh.getRange(1, 1, 1, w).getValues()[0];
+  for (var i = 0; i < w; i++) {
+    if (String(cur[i]).trim() !== String(head[i])) return false;
+  }
+  return true;
 }
 
 function log_(level, card, who, detail, fp, ref) {
