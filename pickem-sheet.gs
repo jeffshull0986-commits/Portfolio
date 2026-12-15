@@ -266,11 +266,13 @@ function doGet(e) {
     rows.forEach(function (r) {
       if (!String(r[2]).trim()) return;
       if (week && String(r[1]).trim().toLowerCase() !== week) return;
+      // blanks are kept: a card can be turned in part-done, and which game a
+      // pick belongs to is its position, so squeezing the gaps out moves them
+      var picks = r.slice(3, 3 + MAX_GAMES).map(String);
+      while (picks.length && !picks[picks.length - 1].trim()) picks.pop();
       entries.push({
         name: String(r[2]),
-        picks: r.slice(3, 3 + MAX_GAMES)
-                .filter(function (v) { return String(v).trim() !== ''; })
-                .map(String),
+        picks: picks,
         flag: String(r[3 + MAX_GAMES] || '')
       });
     });
