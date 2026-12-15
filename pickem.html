@@ -814,6 +814,7 @@ function restoreFromSheet(){
       var got = 0;
       (mine.picks || []).forEach(function(tk, i){
         if (i >= gs.length) return;
+        if (!String(tk).trim()) return;
         var side = matchSide(tk, gs[i]);
         if (side){ picks[i] = side; got++; }
       });
@@ -866,7 +867,11 @@ function payload(){
     name: ($("who").value || "").trim() || "Anonymous",
     fp: fingerprint(),
     games: gameList(),
-    picks: gs.map(function(g,i){ return picks[i] === "a" ? g.away : g.home; })
+    picks: gs.map(function(g,i){
+      if (picks[i] === "a") return g.away;
+      if (picks[i] === "h") return g.home;
+      return "";                                  // not picked: say so, don't invent one
+    })
   };
 }
 
@@ -1057,6 +1062,7 @@ function rowToEntry(row, gs, fromSheet){
   var chosen = [], unknown = [];
   (row.picks || []).forEach(function(tk, i){
     if (i >= gs.length) return;
+    if (!String(tk).trim()) return;               // they left this one alone
     var side = matchSide(tk, gs[i]);
     if (side) chosen[i] = side; else unknown.push(tk);
   });
