@@ -397,8 +397,12 @@ function kickText(g){
   var t = startOf(g);
   if (t == null) return g.kick || "";
   try{
-    return new Date(t).toLocaleString([], { weekday:"short", hour:"numeric",
-             minute:"2-digit", timeZoneName:"short" }).replace(",", "");
+    var d = new Date(t);
+    // the date, then the time in the reader's own clock: 12/18 8:00am PST
+    var day = d.toLocaleString([], { month:"numeric", day:"numeric" });
+    var time = d.toLocaleString([], { hour:"numeric", minute:"2-digit", timeZoneName:"short" })
+                .replace(/\s*(AM|PM)/i, function(m, half){ return half.toLowerCase(); });
+    return day + " " + time;
   }catch(e){ return g.kick || ""; }
 }
 
