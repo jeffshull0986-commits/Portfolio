@@ -8,6 +8,7 @@
    "fav": "a",
    "spread": "2.5",
    "kick": "Fri 11:00 AM ET",
+   "start": "2026-12-18T16:00:00Z",
    "bowl": "CURE Auto Insurance Boca Raton Bowl"
   },
   {
@@ -16,6 +17,7 @@
    "fav": "h",
    "spread": "14",
    "kick": "Fri 2:30 PM ET",
+   "start": "2026-12-18T19:30:00Z",
    "bowl": "Union Home Mortgage Gasparilla Bowl"
   },
   {
@@ -24,6 +26,7 @@
    "fav": "h",
    "spread": "1.5",
    "kick": "Fri 8:00 PM ET",
+   "start": "2026-12-19T01:00:00Z",
    "bowl": "College Football Playoff First Round Game"
   },
   {
@@ -32,6 +35,7 @@
    "fav": "h",
    "spread": "4.5",
    "kick": "Sat 12:00 PM ET",
+   "start": "2026-12-19T17:00:00Z",
    "bowl": "College Football Playoff First Round Game"
   },
   {
@@ -40,6 +44,7 @@
    "fav": "h",
    "spread": "18.5",
    "kick": "Sat 3:30 PM ET",
+   "start": "2026-12-19T20:30:00Z",
    "bowl": "College Football Playoff First Round Game"
   },
   {
@@ -48,6 +53,7 @@
    "fav": "h",
    "spread": "7",
    "kick": "Sat 7:30 PM ET",
+   "start": "2026-12-20T00:30:00Z",
    "bowl": "College Football Playoff First Round Game"
   },
   {
@@ -56,6 +62,7 @@
    "fav": "a",
    "spread": "6",
    "kick": "Mon 11:00 AM ET",
+   "start": "2026-12-21T16:00:00Z",
    "bowl": "Myrtle Beach Bowl"
   },
   {
@@ -64,6 +71,7 @@
    "fav": "h",
    "spread": "13.5",
    "kick": "Mon 2:30 PM ET",
+   "start": "2026-12-21T19:30:00Z",
    "bowl": "Famous Idaho Potato Bowl"
   },
   {
@@ -72,6 +80,7 @@
    "fav": "a",
    "spread": "3",
    "kick": "Tue 1:30 PM ET",
+   "start": "2026-12-22T18:30:00Z",
    "bowl": "Sanders Grossman Law Puerto Rico Bowl"
   },
   {
@@ -80,6 +89,7 @@
    "fav": "h",
    "spread": "7.5",
    "kick": "Tue 5:00 PM ET",
+   "start": "2026-12-22T22:00:00Z",
    "bowl": "StaffDNA Cure Bowl"
   },
   {
@@ -88,6 +98,7 @@
    "fav": "h",
    "spread": "6",
    "kick": "Tue 8:30 PM ET",
+   "start": "2026-12-23T01:30:00Z",
    "bowl": "Radiance Technologies Independence Bowl"
   },
   {
@@ -96,6 +107,7 @@
    "fav": "a",
    "spread": "2.5",
    "kick": "Wed 2:00 PM ET",
+   "start": "2026-12-23T19:00:00Z",
    "bowl": "AWM New Orleans Bowl"
   },
   {
@@ -104,6 +116,7 @@
    "fav": "h",
    "spread": "8.5",
    "kick": "Wed 5:30 PM ET",
+   "start": "2026-12-23T22:30:00Z",
    "bowl": "Lockheed Martin Armed Forces Bowl"
   },
   {
@@ -112,6 +125,7 @@
    "fav": "h",
    "spread": "2.5",
    "kick": "Wed 7:30 PM ET",
+   "start": "2026-12-24T00:30:00Z",
    "bowl": "San Diego County Credit Union Poinsettia Bowl"
   },
   {
@@ -120,6 +134,7 @@
    "fav": "a",
    "spread": "3",
    "kick": "Wed 9:00 PM ET",
+   "start": "2026-12-24T02:00:00Z",
    "bowl": "Frisco Bowl"
   },
   {
@@ -128,6 +143,7 @@
    "fav": "a",
    "spread": "2.5",
    "kick": "Thu 2:30 PM ET",
+   "start": "2026-12-24T19:30:00Z",
    "bowl": "Isleta New Mexico Bowl"
   },
   {
@@ -136,6 +152,7 @@
    "fav": "h",
    "spread": "2.5",
    "kick": "Thu 7:00 PM ET",
+   "start": "2026-12-25T00:00:00Z",
    "bowl": "Sheraton Hawai\u02bbi Bowl"
   },
   {
@@ -144,6 +161,7 @@
    "fav": "h",
    "spread": "1.5",
    "kick": "Sat 12:00 PM ET",
+   "start": "2026-12-26T17:00:00Z",
    "bowl": "Bad Boy Mowers Pinstripe Bowl"
   },
   {
@@ -152,6 +170,7 @@
    "fav": "a",
    "spread": "3.5",
    "kick": "Sat 2:00 PM ET",
+   "start": "2026-12-26T19:00:00Z",
    "bowl": "Wasabi Fenway Bowl"
   },
   {
@@ -160,6 +179,7 @@
    "fav": "h",
    "spread": "6.5",
    "kick": "Sat 3:30 PM ET",
+   "start": "2026-12-26T20:30:00Z",
    "bowl": "Duke's Mayo Bowl"
   },
   {
@@ -168,6 +188,7 @@
    "fav": "a",
    "spread": "3",
    "kick": "Sat 5:30 PM ET",
+   "start": "2026-12-26T22:30:00Z",
    "bowl": "68 Ventures Bowl"
   },
   {
@@ -176,6 +197,7 @@
    "fav": "h",
    "spread": "3.5",
    "kick": "Sat 7:30 PM ET",
+   "start": "2026-12-27T00:30:00Z",
    "bowl": "Cactus Bowl"
   },
   {
@@ -184,6 +206,7 @@
    "fav": "h",
    "spread": "3.5",
    "kick": "Mon 2:00 PM ET",
+   "start": "2026-12-28T19:00:00Z",
    "bowl": "Freedom Mortgage Military Bowl"
   },
   {
@@ -192,6 +215,7 @@
    "fav": "h",
    "spread": "4.5",
    "kick": "Mon 5:00 PM ET",
+   "start": "2026-12-28T22:00:00Z",
    "bowl": "The Onion Holiday Bowl"
   },
   {
@@ -200,6 +224,7 @@
    "fav": "h",
    "spread": "14.5",
    "kick": "Tue 2:00 PM ET",
+   "start": "2026-12-29T19:00:00Z",
    "bowl": "JLab Birmingham Bowl"
   },
   {
@@ -208,6 +233,7 @@
    "fav": "h",
    "spread": "2.5",
    "kick": "Tue 5:30 PM ET",
+   "start": "2026-12-29T22:30:00Z",
    "bowl": "Pop-Tarts Bowl"
   },
   {
@@ -216,6 +242,7 @@
    "fav": "h",
    "spread": "3.5",
    "kick": "Tue 9:00 PM ET",
+   "start": "2026-12-30T02:00:00Z",
    "bowl": "Valero Alamo Bowl"
   },
   {
@@ -224,6 +251,7 @@
    "fav": "h",
    "spread": "7.5",
    "kick": "Wed 11:30 AM ET",
+   "start": "2026-12-30T16:30:00Z",
    "bowl": "TaxSlayer Gator Bowl"
   },
   {
@@ -232,6 +260,7 @@
    "fav": "h",
    "spread": "3",
    "kick": "Wed 3:00 PM ET",
+   "start": "2026-12-30T20:00:00Z",
    "bowl": "Liberty Mutual Music City Bowl"
   },
   {
@@ -240,6 +269,7 @@
    "fav": "a",
    "spread": "3",
    "kick": "Thu 12:00 PM ET",
+   "start": "2026-12-31T17:00:00Z",
    "bowl": "ReliaQuest Bowl"
   },
   {
@@ -248,6 +278,7 @@
    "fav": "h",
    "spread": "4.5",
    "kick": "Thu 2:00 PM ET",
+   "start": "2026-12-31T19:00:00Z",
    "bowl": "Old El Paso Sun Bowl"
   },
   {
@@ -256,6 +287,7 @@
    "fav": "a",
    "spread": "1.5",
    "kick": "Thu 3:45 PM ET",
+   "start": "2026-12-31T20:45:00Z",
    "bowl": "Las Vegas Bowl"
   },
   {
@@ -264,6 +296,7 @@
    "fav": "h",
    "spread": "3",
    "kick": "Thu 7:30 PM ET",
+   "start": "2027-01-01T00:30:00Z",
    "bowl": "Kinder's Texas Bowl"
   },
   {
@@ -272,6 +305,7 @@
    "fav": "a",
    "spread": "4",
    "kick": "Sat 12:00 PM ET",
+   "start": "2027-01-02T17:00:00Z",
    "bowl": "Ethos Citrus Bowl"
   },
   {
@@ -280,6 +314,7 @@
    "fav": "a",
    "spread": "4",
    "kick": "Sat 3:30 PM ET",
+   "start": "2027-01-02T20:30:00Z",
    "bowl": "SERVPRO First Responder Bowl"
   },
   {
@@ -288,6 +323,7 @@
    "fav": "h",
    "spread": "10",
    "kick": "Sat 4:30 PM ET",
+   "start": "2027-01-02T21:30:00Z",
    "bowl": "Snoop Dogg Arizona Bowl"
   },
   {
@@ -296,6 +332,7 @@
    "fav": "h",
    "spread": "6.5",
    "kick": "Sat 7:30 PM ET",
+   "start": "2027-01-03T00:30:00Z",
    "bowl": "AutoZone Liberty Bowl"
   }
  ]
