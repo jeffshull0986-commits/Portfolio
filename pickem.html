@@ -573,6 +573,33 @@ var pasted = [];           // read out of the chat, kept here because the sheet 
 var lastRead = 0, refreshing = false, pollTimer = null;
 var cardKey = "";
 
+// A card kept beside the page, so a long slate has a short link
+var fileSlug = (location.search.match(/[?&]w=([A-Za-z0-9_-]{1,32})/) || [])[1] || "";
+
+function loadCardFile(slug){
+  $("weekSub").textContent = "Loading the card\u2026";
+  fetch("pickem-" + slug + ".json", { cache:"no-store" })
+    .then(function(r){ if (!r.ok) throw new Error("missing"); return r.json(); })
+    .then(function(c){
+      if (!c || !c.games || !c.games.length) throw new Error("empty");
+      card = {
+        week: c.week || "The Card",
+        due: c.due || "",
+        auto: false,                       // a filed card is fixed; nothing rebuilds over it
+        games: c.games.map(function(g){
+          return { away: g.away || "", home: g.home || "", fav: (g.fav === "a" ? "a" : "h"),
+                   spread: (g.spread == null ? "" : String(g.spread)), kick: g.kick || "" };
+        })
+      };
+      lsSet("pickem.card", JSON.stringify(card));
+      cardKey = keyForCard(); loadRound(); loadPicks();
+      renderPicks(); restoreFromSheet();
+    })
+    .catch(function(){
+      $("weekSub").textContent = "Couldn't load that card \u2014 ask for the link again.";
+    });
+}
+
 function cardParam(){
   // ?c= is what we hand out now; #c= stays readable for links already sent
   var m = location.search.match(/[?&]c=([A-Za-z0-9\-_]+)/) ||
@@ -1113,7 +1140,8 @@ function field(label, val, onChange, type, ph){
 function commitCard(skipEditor){
   lsSet("pickem.card", JSON.stringify(card));
   var gs = liveGames();
-  var link = location.origin + location.pathname + "?c=" + encodeCard(card);
+  var link = location.origin + location.pathname +
+             (fileSlug ? "?w=" + fileSlug : "?c=" + encodeCard(card));
   $("shareLink").textContent = link;
   var missing = gs.filter(function(g){ return g.spread==="" || g.spread==null; }).length;
   var bits = [gs.length + " of 10 games set"];
@@ -1625,11 +1653,16 @@ $("importSeason").addEventListener("click", function(){
 applyCommishDoor();
 show("picks");
 flushOutbox();
-restoreFromSheet();
+
+if (fileSlug){
+  loadCardFile(fileSlug);
+} else {
+  restoreFromSheet();
+}
 
 // A card that came from a link is frozen. A hand-built one is the commissioner's.
 // Anything else builds itself from this week's slate.
-if (!fromLink() && card.auto !== false){
+if (!fileSlug && !fromLink() && card.auto !== false){
   runBuilder(null).catch(function(){});
 }
 })();

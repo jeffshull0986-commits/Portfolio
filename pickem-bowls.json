@@ -1,0 +1,302 @@
+{
+ "week": "Bowl Season",
+ "due": "2026-12-18T16:00:00Z",
+ "games": [
+  {
+   "away": "UConn",
+   "home": "Florida Atlantic",
+   "fav": "a",
+   "spread": "2.5",
+   "kick": "Fri 11:00 AM ET",
+   "bowl": "CURE Auto Insurance Boca Raton Bowl"
+  },
+  {
+   "away": "Cincinnati",
+   "home": "Alabama",
+   "fav": "h",
+   "spread": "14",
+   "kick": "Fri 2:30 PM ET",
+   "bowl": "Union Home Mortgage Gasparilla Bowl"
+  },
+  {
+   "away": "Indiana",
+   "home": "BYU",
+   "fav": "h",
+   "spread": "1.5",
+   "kick": "Fri 8:00 PM ET",
+   "bowl": "College Football Playoff First Round Game"
+  },
+  {
+   "away": "Iowa",
+   "home": "Tennessee",
+   "fav": "h",
+   "spread": "4.5",
+   "kick": "Sat 12:00 PM ET",
+   "bowl": "College Football Playoff First Round Game"
+  },
+  {
+   "away": "Boise State",
+   "home": "Texas",
+   "fav": "h",
+   "spread": "18.5",
+   "kick": "Sat 3:30 PM ET",
+   "bowl": "College Football Playoff First Round Game"
+  },
+  {
+   "away": "Texas Tech",
+   "home": "Miami",
+   "fav": "h",
+   "spread": "7",
+   "kick": "Sat 7:30 PM ET",
+   "bowl": "College Football Playoff First Round Game"
+  },
+  {
+   "away": "App State",
+   "home": "Middle Tennessee",
+   "fav": "a",
+   "spread": "6",
+   "kick": "Mon 11:00 AM ET",
+   "bowl": "Myrtle Beach Bowl"
+  },
+  {
+   "away": "Western Michigan",
+   "home": "Texas State",
+   "fav": "h",
+   "spread": "13.5",
+   "kick": "Mon 2:30 PM ET",
+   "bowl": "Famous Idaho Potato Bowl"
+  },
+  {
+   "away": "Delaware",
+   "home": "Miami (OH)",
+   "fav": "a",
+   "spread": "3",
+   "kick": "Tue 1:30 PM ET",
+   "bowl": "Sanders Grossman Law Puerto Rico Bowl"
+  },
+  {
+   "away": "Toledo",
+   "home": "Georgia Southern",
+   "fav": "h",
+   "spread": "7.5",
+   "kick": "Tue 5:00 PM ET",
+   "bowl": "StaffDNA Cure Bowl"
+  },
+  {
+   "away": "Arizona State",
+   "home": "Washington",
+   "fav": "h",
+   "spread": "6",
+   "kick": "Tue 8:30 PM ET",
+   "bowl": "Radiance Technologies Independence Bowl"
+  },
+  {
+   "away": "Louisiana",
+   "home": "Jacksonville State",
+   "fav": "a",
+   "spread": "2.5",
+   "kick": "Wed 2:00 PM ET",
+   "bowl": "AWM New Orleans Bowl"
+  },
+  {
+   "away": "UTSA",
+   "home": "Air Force",
+   "fav": "h",
+   "spread": "8.5",
+   "kick": "Wed 5:30 PM ET",
+   "bowl": "Lockheed Martin Armed Forces Bowl"
+  },
+  {
+   "away": "Stanford",
+   "home": "Oregon State",
+   "fav": "h",
+   "spread": "2.5",
+   "kick": "Wed 7:30 PM ET",
+   "bowl": "San Diego County Credit Union Poinsettia Bowl"
+  },
+  {
+   "away": "Liberty",
+   "home": "New Mexico",
+   "fav": "a",
+   "spread": "3",
+   "kick": "Wed 9:00 PM ET",
+   "bowl": "Frisco Bowl"
+  },
+  {
+   "away": "Wyoming",
+   "home": "Tulane",
+   "fav": "a",
+   "spread": "2.5",
+   "kick": "Thu 2:30 PM ET",
+   "bowl": "Isleta New Mexico Bowl"
+  },
+  {
+   "away": "San Diego State",
+   "home": "UNLV",
+   "fav": "h",
+   "spread": "2.5",
+   "kick": "Thu 7:00 PM ET",
+   "bowl": "Sheraton Hawai\u02bbi Bowl"
+  },
+  {
+   "away": "Virginia",
+   "home": "Northwestern",
+   "fav": "h",
+   "spread": "1.5",
+   "kick": "Sat 12:00 PM ET",
+   "bowl": "Bad Boy Mowers Pinstripe Bowl"
+  },
+  {
+   "away": "James Madison",
+   "home": "Pittsburgh",
+   "fav": "a",
+   "spread": "3.5",
+   "kick": "Sat 2:00 PM ET",
+   "bowl": "Wasabi Fenway Bowl"
+  },
+  {
+   "away": "Illinois",
+   "home": "North Carolina",
+   "fav": "h",
+   "spread": "6.5",
+   "kick": "Sat 3:30 PM ET",
+   "bowl": "Duke's Mayo Bowl"
+  },
+  {
+   "away": "Marshall",
+   "home": "Central Michigan",
+   "fav": "a",
+   "spread": "3",
+   "kick": "Sat 5:30 PM ET",
+   "bowl": "68 Ventures Bowl"
+  },
+  {
+   "away": "Minnesota",
+   "home": "UCF",
+   "fav": "h",
+   "spread": "3.5",
+   "kick": "Sat 7:30 PM ET",
+   "bowl": "Cactus Bowl"
+  },
+  {
+   "away": "Army",
+   "home": "Virginia Tech",
+   "fav": "h",
+   "spread": "3.5",
+   "kick": "Mon 2:00 PM ET",
+   "bowl": "Freedom Mortgage Military Bowl"
+  },
+  {
+   "away": "Duke",
+   "home": "Arizona",
+   "fav": "h",
+   "spread": "4.5",
+   "kick": "Mon 5:00 PM ET",
+   "bowl": "The Onion Holiday Bowl"
+  },
+  {
+   "away": "East Carolina",
+   "home": "South Carolina",
+   "fav": "h",
+   "spread": "14.5",
+   "kick": "Tue 2:00 PM ET",
+   "bowl": "JLab Birmingham Bowl"
+  },
+  {
+   "away": "Oklahoma State",
+   "home": "Clemson",
+   "fav": "h",
+   "spread": "2.5",
+   "kick": "Tue 5:30 PM ET",
+   "bowl": "Pop-Tarts Bowl"
+  },
+  {
+   "away": "Houston",
+   "home": "Oregon",
+   "fav": "h",
+   "spread": "3.5",
+   "kick": "Tue 9:00 PM ET",
+   "bowl": "Valero Alamo Bowl"
+  },
+  {
+   "away": "Louisville",
+   "home": "Auburn",
+   "fav": "h",
+   "spread": "7.5",
+   "kick": "Wed 11:30 AM ET",
+   "bowl": "TaxSlayer Gator Bowl"
+  },
+  {
+   "away": "Penn State",
+   "home": "Kentucky",
+   "fav": "h",
+   "spread": "3",
+   "kick": "Wed 3:00 PM ET",
+   "bowl": "Liberty Mutual Music City Bowl"
+  },
+  {
+   "away": "Florida",
+   "home": "Nebraska",
+   "fav": "a",
+   "spread": "3",
+   "kick": "Thu 12:00 PM ET",
+   "bowl": "ReliaQuest Bowl"
+  },
+  {
+   "away": "SMU",
+   "home": "UCLA",
+   "fav": "h",
+   "spread": "4.5",
+   "kick": "Thu 2:00 PM ET",
+   "bowl": "Old El Paso Sun Bowl"
+  },
+  {
+   "away": "USC",
+   "home": "Ole Miss",
+   "fav": "a",
+   "spread": "1.5",
+   "kick": "Thu 3:45 PM ET",
+   "bowl": "Las Vegas Bowl"
+  },
+  {
+   "away": "Baylor",
+   "home": "Missouri",
+   "fav": "h",
+   "spread": "3",
+   "kick": "Thu 7:30 PM ET",
+   "bowl": "Kinder's Texas Bowl"
+  },
+  {
+   "away": "Oklahoma",
+   "home": "Wisconsin",
+   "fav": "a",
+   "spread": "4",
+   "kick": "Sat 12:00 PM ET",
+   "bowl": "Ethos Citrus Bowl"
+  },
+  {
+   "away": "Memphis",
+   "home": "Louisiana Tech",
+   "fav": "a",
+   "spread": "4",
+   "kick": "Sat 3:30 PM ET",
+   "bowl": "SERVPRO First Responder Bowl"
+  },
+  {
+   "away": "Ohio",
+   "home": "North Dakota State",
+   "fav": "h",
+   "spread": "10",
+   "kick": "Sat 4:30 PM ET",
+   "bowl": "Snoop Dogg Arizona Bowl"
+  },
+  {
+   "away": "Iowa State",
+   "home": "LSU",
+   "fav": "h",
+   "spread": "6.5",
+   "kick": "Sat 7:30 PM ET",
+   "bowl": "AutoZone Liberty Bowl"
+  }
+ ]
+}
