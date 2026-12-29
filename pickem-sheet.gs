@@ -30,7 +30,7 @@ var CARDS_NAME = 'Cards';
 var RESULTS_NAME = 'Results';
 var LEDGER_NAME = 'Ledger';
 var LOG_NAME   = 'Log';
-var MAX_GAMES  = 40;   // a bowl card runs to 37; raising this re-shapes the Picks tab
+var MAX_GAMES  = 50;   // bowl season grows as the playoff fills in; raising this re-shapes the Picks tab
 var LOG_LIMIT  = 300;   // rows handed back to the commissioner's Trouble panel
 
 /* ---------------------------------------------------------------- write */
@@ -79,8 +79,18 @@ function storePicks_(data) {
   }
 
   if (ref.fp && fp && fp !== ref.fp) {
-    flag = 'MISMATCH';
-    log_('warn', week, name, 'picked a different card — ' + diff_(ref.games, games), fp, ref.fp);
+    if (sharePrefix_(ref.games, games)) {
+      // games were added to the end of the same card, so this is not a different one
+      if (games.length > ref.games.length) {
+        setReference_(week, fp, games, 'grew to ' + games.length + ' games (' + name + ')');
+        log_('info', week, name, 'card grew from ' + ref.games.length + ' games to ' + games.length +
+             '; the registered card now matches', fp, ref.fp);
+        ref = reference_(week);
+      }
+    } else {
+      flag = 'MISMATCH';
+      log_('warn', week, name, 'picked a different card — ' + diff_(ref.games, games), fp, ref.fp);
+    }
   }
 
   if (data.retryOf) {
@@ -109,8 +119,12 @@ function registerCard_(data) {
       ? 'the registered card was replaced'
       : 'card registered', fp, had.fp || fp);
 
-  // anything already in the sheet under a different card is worth knowing about
-  var stale = reflag_(week, fp);
+  // a card that only grew leaves earlier rows alone: they picked these same games
+  var grew = sharePrefix_(had.games, data.games || []);
+  var stale = grew ? 0 : reflag_(week, fp);
+  if (grew && had.fp && had.fp !== fp) {
+    log_('info', week, '', 'registered card grew to ' + (data.games || []).length + ' games', fp, had.fp);
+  }
   if (stale) log_('warn', week, '', stale + ' row(s) already in the sheet are against a different card', fp, had.fp || '');
 
   return json_({ ok: true, reflagged: stale });
@@ -319,6 +333,17 @@ function setReference_(week, fp, games, source) {
     }
   }
   sh.appendRow([week, fp, (games || []).join('|'), new Date(), source]);
+}
+
+/** True when one game list is the start of the other: the card grew, rather than changed. */
+function sharePrefix_(a, b) {
+  a = a || []; b = b || [];
+  if (!a.length || !b.length) return false;
+  var n = Math.min(a.length, b.length);
+  for (var i = 0; i < n; i++) {
+    if (String(a[i]) !== String(b[i])) return false;
+  }
+  return true;
 }
 
 /** Says what is actually different, rather than just that something is. */

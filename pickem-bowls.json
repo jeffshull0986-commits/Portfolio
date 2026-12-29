@@ -334,6 +334,42 @@
    "kick": "Sat 7:30 PM ET",
    "start": "2027-01-03T00:30:00Z",
    "bowl": "AutoZone Liberty Bowl"
+  },
+  {
+   "away": "Miami",
+   "home": "Utah",
+   "fav": "h",
+   "spread": "1.5",
+   "kick": "Wed 7:30 PM ET",
+   "start": "2026-12-31T00:30:00Z",
+   "bowl": "College Football Playoff Quarterfinal at the Vrbo Fiesta Bowl"
+  },
+  {
+   "away": "Iowa",
+   "home": "Notre Dame",
+   "fav": "h",
+   "spread": "10",
+   "kick": "Fri 12:00 PM ET",
+   "start": "2027-01-01T17:00:00Z",
+   "bowl": "College Football Playoff Quarterfinal at the Goodyear Cotton Bowl Classic"
+  },
+  {
+   "away": "BYU",
+   "home": "Georgia",
+   "fav": "h",
+   "spread": "17.5",
+   "kick": "Fri 4:00 PM ET",
+   "start": "2027-01-01T21:00:00Z",
+   "bowl": "College Football Playoff Quarterfinal at the Chick-fil-A Peach Bowl"
+  },
+  {
+   "away": "Texas",
+   "home": "Wake Forest",
+   "fav": "a",
+   "spread": "3.5",
+   "kick": "Fri 8:00 PM ET",
+   "start": "2027-01-02T01:00:00Z",
+   "bowl": "College Football Playoff Quarterfinal at the Rose Bowl Game Pres. by Prudential"
   }
  ]
 }
