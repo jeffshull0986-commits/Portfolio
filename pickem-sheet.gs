@@ -144,9 +144,12 @@ function storeResults_(data) {
       if (String(rows[i][0]).trim().toLowerCase() === week.toLowerCase()) sh.deleteRow(i + 2);
     }
   }
-  sh.appendRow([week, grades.join(','), new Date(), String(data.fp || '')]);
-  log_('info', week, '', 'results banked for ' + graded_(grades) + ' game(s)', String(data.fp || ''), '');
-  return json_({ ok: true, season: season_() });
+  var done = data.done !== false;                       // a save mid-grading says done:false
+  sh.appendRow([week, grades.join(','), new Date(), String(data.fp || ''), done ? 'final' : 'grading']);
+  if (done) {
+    log_('info', week, '', 'results banked for ' + graded_(grades) + ' game(s)', String(data.fp || ''), '');
+  }
+  return json_({ ok: true, done: done, season: season_() });
 }
 
 function graded_(grades) {
@@ -196,10 +199,12 @@ function allLedger_() {
 function season_() {
   var results = allResults_(), ledger = allLedger_();
   if (!results.length && !ledger.length) return { weeks: [], players: [], skipped: 0 };
+  var graded = {};
 
-  var picks = allPicks_(), players = {}, weeks = [], skipped = 0, graded = {};
+  var picks = allPicks_(), players = {}, weeks = [], skipped = 0;
 
   results.forEach(function (r) {
+    if (!r.done) return;                                 // still being graded: not in the standings yet
     var card = reference_(r.week);
     if (!card.games.length) return;          // no game list, so a/h means nothing
     weeks.push(r.week);
@@ -240,12 +245,14 @@ function season_() {
 function allResults_() {
   var sh = resultsSheet_();
   if (sh.getLastRow() < 2) return [];
-  return sh.getRange(2, 1, sh.getLastRow() - 1, 4).getValues()
+  return sh.getRange(2, 1, sh.getLastRow() - 1, 5).getValues()
     .filter(function (r) { return String(r[0]).trim(); })
     .map(function (r) {
+      // a row from before grading-in-progress existed was always a finished one
       return { week: String(r[0]).trim(), grades: String(r[1] || '').split(','),
                at: (r[2] instanceof Date) ? r[2].toISOString() : String(r[2] || ''),
-               fp: String(r[3] || '') };
+               fp: String(r[3] || ''),
+               done: String(r[4] || 'final').trim().toLowerCase() !== 'grading' };
     });
 }
 
@@ -279,7 +286,8 @@ function doGet(e) {
         if (!want || r.week.toLowerCase() === want.toLowerCase()) row = r;
       });
       return json_({ ok: true, found: !!row, week: row ? row.week : want,
-                     grades: row ? row.grades : [], banked: row ? row.at : '' });
+                     grades: row ? row.grades : [], banked: row ? row.at : '',
+                     done: row ? row.done : false });
     }
 
     var week = String(p.week || '').trim().toLowerCase();
@@ -463,7 +471,7 @@ function reshapePicksTab() {
   return done ? done + ' row(s) moved into the wider layout.' : 'Nothing to move.';
 }
 function cardsSheet_()   { return sheet_(CARDS_NAME, ['Card', 'Card id', 'Games', 'Registered', 'By']); }
-function resultsSheet_() { return sheet_(RESULTS_NAME, ['Card', 'Who covered', 'Banked', 'Card id']); }
+function resultsSheet_() { return sheet_(RESULTS_NAME, ['Card', 'Who covered', 'Banked', 'Card id', 'Status']); }
 function ledgerSheet_()  { return sheet_(LEDGER_NAME,  ['Card', 'Player', 'Won', 'Lost', 'Carried in']); }
 function logSheet_()   { return sheet_(LOG_NAME,   ['When', 'Level', 'Card', 'Player', 'What happened', 'Card id']); }
 
