@@ -320,7 +320,7 @@ td.rk{font-family:'Oswald',sans-serif;font-weight:600;color:var(--stamp);width:2
 
     <section class="panel">
       <h2>Grade the card</h2>
-      <p class="note">Tap whoever covered. Tap again for a push — a push counts for everybody. Grading lives on the device you do it on; bank it, and any other device can pick it up here.</p>
+      <p class="note">Tap whoever covered. Tap again for a push — a push counts for everybody. Grading is kept in the sheet as you go, so another device can pick it up with Sync; it stays out of the standings until you bank the card.</p>
       <button class="btn ghost" id="pullGrades">Sync the graded card</button>
       <p class="note" id="gradeStatus" style="margin:9px 0 0"></p>
       <div id="grader" style="margin-top:14px"></div>
@@ -1258,7 +1258,7 @@ function renderGrader(){
         if (grades[i]===slot) grades[i]="push";
         else if (grades[i]==="push") delete grades[i];
         else grades[i]=slot;
-        saveRound(); renderGrader(); renderBoard();
+        saveRound(); parkGrades(); renderGrader(); renderBoard();
       });
       mu.appendChild(b);
     });
@@ -1634,6 +1634,28 @@ $("parseBtn").addEventListener("click", function(){
   toast("Read " + found.length + " " + (found.length===1?"entry":"entries"));
 });
 
+/* Grading is kept in the sheet as it is done, marked as still in progress so
+   it stays out of the standings until the card is banked. That is what lets a
+   card graded half-way on a phone be picked up on anything else. */
+var parkTimer = null;
+function parkGrades(){
+  clearTimeout(parkTimer);
+  parkTimer = setTimeout(function(){
+    var url = endpoint(), gs = liveGames();
+    if (!url || !gs.length || !Object.keys(grades).length) return;
+    fetch(url, { method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"},
+                 body: JSON.stringify({ action:"results", week: card.week || "Card", fp: fingerprint(),
+                   done: false, grades: gs.map(function(_,i){ return grades[i] || ""; }) }) })
+      .then(function(r){ return r.json(); })
+      .then(function(res){
+        if (!res || res.ok === false) return;
+        $("gradeStatus").textContent = Object.keys(grades).length + " of " + gs.length +
+          " graded, kept in the sheet. Bank it when the card is done.";
+      })
+      .catch(function(){ /* keep grading; it is still saved on this device */ });
+  }, 1200);
+}
+
 $("pullGrades").addEventListener("click", function(){
   var url = endpoint(), gs = liveGames();
   if (!url){ toast("No sheet set"); return; }
@@ -1662,8 +1684,8 @@ $("pullGrades").addEventListener("click", function(){
       var when = res.banked ? new Date(res.banked) : null;
       $("gradeStatus").textContent = got + " of " + gs.length + " graded" +
         (when && !isNaN(when.getTime())
-          ? ", banked " + when.toLocaleString([], { month:"numeric", day:"numeric", hour:"numeric", minute:"2-digit" })
-          : "") + ".";
+          ? ", saved " + when.toLocaleString([], { month:"numeric", day:"numeric", hour:"numeric", minute:"2-digit" })
+          : "") + (res.done === false ? " — still being graded, not banked yet." : ".");
       toast("Pulled " + got + " graded game" + (got === 1 ? "" : "s"));
     })
     .catch(function(){ $("gradeStatus").textContent = "Couldn't read the graded card from here."; });
@@ -1690,7 +1712,7 @@ function bankWeek(){
   if (!url){ renderSeason(localSeason()); toast(label + " banked on this browser"); return; }
 
   fetch(url, { method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"},
-               body: JSON.stringify({ action:"results", week: label, fp: fingerprint(),
+               body: JSON.stringify({ action:"results", week: label, fp: fingerprint(), done: true,
                  grades: gs.map(function(_,i){ return grades[i] || ""; }) }) })
     .then(function(r){ return r.json(); })
     .then(function(res){
