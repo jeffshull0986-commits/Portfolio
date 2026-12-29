@@ -320,8 +320,10 @@ td.rk{font-family:'Oswald',sans-serif;font-weight:600;color:var(--stamp);width:2
 
     <section class="panel">
       <h2>Grade the card</h2>
-      <p class="note">Tap whoever covered. Tap again for a push — a push counts for everybody.</p>
-      <div id="grader"></div>
+      <p class="note">Tap whoever covered. Tap again for a push — a push counts for everybody. Grading lives on the device you do it on; bank it, and any other device can pick it up here.</p>
+      <button class="btn ghost" id="pullGrades">Sync the graded card</button>
+      <p class="note" id="gradeStatus" style="margin:9px 0 0"></p>
+      <div id="grader" style="margin-top:14px"></div>
       <div id="board" style="margin-top:18px"></div>
       <div id="consensus" style="margin-top:18px"></div>
     </section>
@@ -1630,6 +1632,41 @@ $("parseBtn").addEventListener("click", function(){
   $("pasteBox").value = "";
   renderEntrants(); renderBoard();
   toast("Read " + found.length + " " + (found.length===1?"entry":"entries"));
+});
+
+$("pullGrades").addEventListener("click", function(){
+  var url = endpoint(), gs = liveGames();
+  if (!url){ toast("No sheet set"); return; }
+  if (!gs.length){ toast("Build the card first"); return; }
+  $("gradeStatus").textContent = "Looking for a banked card\u2026";
+  fetch(url + (url.indexOf("?")>-1 ? "&" : "?") + "grades=1&week=" + encodeURIComponent(card.week || ""),
+        { cache:"no-store" })
+    .then(function(r){ return r.json(); })
+    .then(function(res){
+      if (!res || !res.grades){
+        $("gradeStatus").textContent = "The sheet is still on the older script — redeploy it to sync grading.";
+        return;
+      }
+      if (!res.found){
+        $("gradeStatus").textContent = "Nothing banked for this card yet.";
+        return;
+      }
+      // whatever the sheet has graded wins; games it left blank keep what is here
+      var got = 0;
+      res.grades.forEach(function(v, i){
+        v = String(v || "").trim();
+        if (i >= gs.length) return;
+        if (v === "a" || v === "h" || v === "push"){ grades[i] = v; got++; }
+      });
+      saveRound(); renderGrader(); renderBoard();
+      var when = res.banked ? new Date(res.banked) : null;
+      $("gradeStatus").textContent = got + " of " + gs.length + " graded" +
+        (when && !isNaN(when.getTime())
+          ? ", banked " + when.toLocaleString([], { month:"numeric", day:"numeric", hour:"numeric", minute:"2-digit" })
+          : "") + ".";
+      toast("Pulled " + got + " graded game" + (got === 1 ? "" : "s"));
+    })
+    .catch(function(){ $("gradeStatus").textContent = "Couldn't read the graded card from here."; });
 });
 
 $("saveWeek").addEventListener("click", function(){

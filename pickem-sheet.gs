@@ -243,7 +243,9 @@ function allResults_() {
   return sh.getRange(2, 1, sh.getLastRow() - 1, 4).getValues()
     .filter(function (r) { return String(r[0]).trim(); })
     .map(function (r) {
-      return { week: String(r[0]).trim(), grades: String(r[1] || '').split(','), fp: String(r[3] || '') };
+      return { week: String(r[0]).trim(), grades: String(r[1] || '').split(','),
+               at: (r[2] instanceof Date) ? r[2].toISOString() : String(r[2] || ''),
+               fp: String(r[3] || '') };
     });
 }
 
@@ -269,6 +271,16 @@ function doGet(e) {
     var p = (e && e.parameter) || {};
     if (String(p.log || '') === '1') return json_({ ok: true, log: readLog_() });
     if (String(p.season || '') === '1') return json_({ ok: true, season: season_() });
+
+    // the grading done on another device, so it can be picked up here
+    if (String(p.grades || '') === '1') {
+      var want = String(p.week || '').trim(), row = null;
+      allResults_().forEach(function (r) {
+        if (!want || r.week.toLowerCase() === want.toLowerCase()) row = r;
+      });
+      return json_({ ok: true, found: !!row, week: row ? row.week : want,
+                     grades: row ? row.grades : [], banked: row ? row.at : '' });
+    }
 
     var week = String(p.week || '').trim().toLowerCase();
     var sh = picksSheet_();
