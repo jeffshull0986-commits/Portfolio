@@ -73,7 +73,7 @@ function storePicks_(data) {
 
   if (!ref.fp && fp) {
     // nobody has registered this week's card, so the first one in sets it
-    setReference_(week, fp, games, 'first submission (' + name + ')');
+    setReference_(week, fp, games, 'first submission (' + name + ')', data.starts);
     ref = reference_(week);
     log_('info', week, name, 'no card was registered, so this one became the reference', fp, fp);
   }
@@ -82,7 +82,7 @@ function storePicks_(data) {
     if (sharePrefix_(ref.games, games)) {
       // games were added to the end of the same card, so this is not a different one
       if (games.length > ref.games.length) {
-        setReference_(week, fp, games, 'grew to ' + games.length + ' games (' + name + ')');
+        setReference_(week, fp, games, 'grew to ' + games.length + ' games (' + name + ')', data.starts);
         log_('info', week, name, 'card grew from ' + ref.games.length + ' games to ' + games.length +
              '; the registered card now matches', fp, ref.fp);
         ref = reference_(week);
@@ -98,13 +98,36 @@ function storePicks_(data) {
   }
 
   var sh = picksSheet_();
+  var before = existingPicks_(sh, week, name);          // read it before it is replaced
   removeExisting_(sh, week, name);
 
   var picks = (data.picks || []).slice(0, MAX_GAMES).map(String);
   while (picks.length < MAX_GAMES) picks.push('');
 
+  // whatever has already kicked off is settled: it keeps the pick it had
+  var now = new Date().getTime(), late = [], knowKickoffs = false;
+  for (var i = 0; i < picks.length; i++) {
+    var t = Date.parse(String((ref.starts || [])[i] || ''));
+    if (!isFinite(t)) continue;
+    knowKickoffs = true;
+    if (now < t) continue;
+    var held = String(before[i] || '');
+    if (String(picks[i]) !== held) {
+      late.push((i + 1) + ' ' + (String(picks[i]) || 'blank'));
+      picks[i] = held;
+    }
+  }
+  if (late.length) {
+    log_('warn', week, name, 'tried to change ' + late.length + ' game(s) already kicked off: ' +
+         late.slice(0, 4).join(', ') + (late.length > 4 ? ', …' : '') + ' — kept what was there', fp, ref.fp);
+  }
+  if (!knowKickoffs) {
+    log_('info', week, name, 'kickoffs are not on the registered card, so late changes cannot be refused', fp, ref.fp);
+  }
+
   sh.appendRow([new Date(), week, name].concat(picks).concat([flag, fp]));
-  return json_({ ok: true, flagged: !!flag, reference: ref.fp });
+  log_('info', week, name, describeTurnIn_(before, picks), fp, ref.fp);
+  return json_({ ok: true, flagged: !!flag, reference: ref.fp, refused: late.length });
 }
 
 /** The commissioner says which card this week's picks are supposed to be against. */
@@ -114,7 +137,7 @@ function registerCard_(data) {
   if (!week || !fp) return json_({ ok: false, error: 'need a card name and fingerprint' });
 
   var had = reference_(week);
-  setReference_(week, fp, data.games || [], 'commissioner');
+  setReference_(week, fp, data.games || [], 'commissioner', data.starts);
   log_('info', week, '', had.fp && had.fp !== fp
       ? 'the registered card was replaced'
       : 'card registered', fp, had.fp || fp);
@@ -307,7 +330,8 @@ function doGet(e) {
       entries.push({
         name: String(r[2]),
         picks: picks,
-        flag: String(r[3 + MAX_GAMES] || '')
+        flag: String(r[3 + MAX_GAMES] || ''),
+        at: (r[0] instanceof Date) ? r[0].toISOString() : String(r[0] || '')
       });
     });
     return json_({ ok: true, entries: entries });
@@ -335,16 +359,18 @@ function readLog_() {
 function reference_(week) {
   var sh = cardsSheet_();
   if (sh.getLastRow() < 2) return { fp: '', games: [] };
-  var rows = sh.getRange(2, 1, sh.getLastRow() - 1, 3).getValues();
+  var rows = sh.getRange(2, 1, sh.getLastRow() - 1, 6).getValues();
   for (var i = rows.length - 1; i >= 0; i--) {
     if (String(rows[i][0]).trim().toLowerCase() === week.toLowerCase()) {
-      return { fp: String(rows[i][1]), games: String(rows[i][2] || '').split('|').filter(String) };
+      return { fp: String(rows[i][1]),
+               games: String(rows[i][2] || '').split('|').filter(String),
+               starts: String(rows[i][5] || '').split('|') };
     }
   }
-  return { fp: '', games: [] };
+  return { fp: '', games: [], starts: [] };
 }
 
-function setReference_(week, fp, games, source) {
+function setReference_(week, fp, games, source, starts) {
   var sh = cardsSheet_();
   if (sh.getLastRow() >= 2) {
     var rows = sh.getRange(2, 1, sh.getLastRow() - 1, 1).getValues();
@@ -352,7 +378,7 @@ function setReference_(week, fp, games, source) {
       if (String(rows[i][0]).trim().toLowerCase() === week.toLowerCase()) sh.deleteRow(i + 2);
     }
   }
-  sh.appendRow([week, fp, (games || []).join('|'), new Date(), source]);
+  sh.appendRow([week, fp, (games || []).join('|'), new Date(), source, (starts || []).join('|')]);
 }
 
 /** True when one game list is the start of the other: the card grew, rather than changed. */
@@ -402,6 +428,39 @@ function reflag_(week, fp) {
 }
 
 /* --------------------------------------------------------------- sheets */
+
+/** What this player's row holds right now, so a resubmission can be compared to it. */
+function existingPicks_(sh, week, name) {
+  if (sh.getLastRow() < 2) return [];
+  var width = 3 + MAX_GAMES + 2;
+  var rows = sh.getRange(2, 1, sh.getLastRow() - 1, width).getValues();
+  for (var i = rows.length - 1; i >= 0; i--) {
+    if (String(rows[i][1]).trim().toLowerCase() === week.toLowerCase() &&
+        String(rows[i][2]).trim().toLowerCase() === name.toLowerCase()) {
+      return rows[i].slice(3, 3 + MAX_GAMES).map(String);
+    }
+  }
+  return [];
+}
+
+/** One line saying what this turn-in actually did, so the Log is a trail. */
+function describeTurnIn_(before, after) {
+  var made = 0, i;
+  for (i = 0; i < after.length; i++) if (String(after[i]).trim()) made++;
+  if (!before.length) return 'turned in a new card, ' + made + ' pick(s)';
+  var added = [], changed = [];
+  for (i = 0; i < after.length; i++) {
+    var b = String(before[i] || '').trim(), a = String(after[i] || '').trim();
+    if (b === a) continue;
+    if (!b) added.push((i + 1) + ' ' + a);
+    else changed.push((i + 1) + ' ' + b + '\u2192' + (a || 'blank'));
+  }
+  if (!added.length && !changed.length) return 'turned the same card in again, ' + made + ' pick(s)';
+  var bits = [];
+  if (added.length) bits.push('added ' + added.length + ' (' + added.slice(0, 4).join(', ') + (added.length > 4 ? ', …' : '') + ')');
+  if (changed.length) bits.push('changed ' + changed.length + ' (' + changed.slice(0, 4).join(', ') + (changed.length > 4 ? ', …' : '') + ')');
+  return 'turned in ' + made + ' pick(s): ' + bits.join('; ');
+}
 
 /** A resubmitted card replaces the earlier one instead of stacking up. */
 function removeExisting_(sh, week, name) {
@@ -470,7 +529,7 @@ function reshapePicksTab() {
   var done = widenPicks_(picksSheet_());
   return done ? done + ' row(s) moved into the wider layout.' : 'Nothing to move.';
 }
-function cardsSheet_()   { return sheet_(CARDS_NAME, ['Card', 'Card id', 'Games', 'Registered', 'By']); }
+function cardsSheet_()   { return sheet_(CARDS_NAME, ['Card', 'Card id', 'Games', 'Registered', 'By', 'Kickoffs']); }
 function resultsSheet_() { return sheet_(RESULTS_NAME, ['Card', 'Who covered', 'Banked', 'Card id', 'Status']); }
 function ledgerSheet_()  { return sheet_(LEDGER_NAME,  ['Card', 'Player', 'Won', 'Lost', 'Carried in']); }
 function logSheet_()   { return sheet_(LOG_NAME,   ['When', 'Level', 'Card', 'Player', 'What happened', 'Card id']); }
