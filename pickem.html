@@ -894,6 +894,9 @@ function pruneMine(){
 function gameList(){
   return liveGames().map(function(g){ return g.away + ">" + g.home; });
 }
+function gameStarts(){
+  return liveGames().map(function(g){ return g.start || ""; });
+}
 function fingerprint(){
   var str = gameList().join("|"), h = 2166136261;
   for (var i=0;i<str.length;i++){ h ^= str.charCodeAt(i); h = (h * 16777619) >>> 0; }
@@ -907,6 +910,7 @@ function payload(){
     name: ($("who").value || "").trim() || "Anonymous",
     fp: fingerprint(),
     games: gameList(),
+    starts: gameStarts(),
     picks: gs.map(function(g,i){
       if (picks[i] === "a") return g.away;
       if (picks[i] === "h") return g.home;
@@ -972,6 +976,11 @@ function submitToSheet(){
   // text/plain keeps this a simple request, so no preflight to fail on
   function landed(res){
     submitting = false; submitted = true; savePicks(); renderPicks();
+    if (res && res.refused){
+      toast(res.refused + " game" + (res.refused === 1 ? "" : "s") +
+            " had already kicked off — those kept the pick they had");
+      return;
+    }
     toast(res && res.flagged
       ? "Card's in — but it isn't the card the commissioner registered"
       : "Card's in");
@@ -1107,7 +1116,8 @@ function rowToEntry(row, gs, fromSheet){
     if (side) chosen[i] = side; else unknown.push(tk);
   });
   return { name: String(row.name || "Someone").slice(0,24), picks: chosen, unknown: unknown,
-           count: chosen.filter(Boolean).length, flag: String(row.flag || ""), fromSheet: !!fromSheet };
+           count: chosen.filter(Boolean).length, flag: String(row.flag || ""),
+           at: row.at || "", fromSheet: !!fromSheet };
 }
 
 function readAgo(){
@@ -1263,7 +1273,10 @@ function renderEntrants(){
     if (e.flag) head.appendChild(el("span","chip bad","different card"));
     (e.unknown||[]).forEach(function(u){ head.appendChild(el("span","chip bad","? " + u)); });
     if (e.fromSheet){
-      head.appendChild(el("span","chip","from the sheet"));
+      var when = e.at ? new Date(e.at) : null;
+      head.appendChild(el("span","chip", when && !isNaN(when.getTime())
+        ? "in " + when.toLocaleString([], { month:"numeric", day:"numeric", hour:"numeric", minute:"2-digit" })
+        : "from the sheet"));
     } else {
       head.appendChild(el("span","chip","from the chat"));
       var rm = el("button","clr"," remove"); rm.type="button"; rm.style.cssText="background:none;border:0;color:#A8322A;font-size:12px;cursor:pointer;text-decoration:underline;margin-left:6px";
@@ -1602,7 +1615,7 @@ $("registerCard").addEventListener("click", function(){
   $("regStatus").textContent = "Registering…";
   fetch(url, { method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"},
                body: JSON.stringify({ action:"register", week: card.week || "Card",
-                                      fp: fingerprint(), games: gameList() }) })
+                                      fp: fingerprint(), games: gameList(), starts: gameStarts() }) })
     .then(function(r){ return r.json(); })
     .then(function(res){
       if (!res || res.ok === false) throw new Error((res && res.error) || "refused");
