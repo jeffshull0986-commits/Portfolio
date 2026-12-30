@@ -395,6 +395,38 @@ function gameClosed(g){
   var t = startOf(g);
   return t != null && Date.now() >= t;
 }
+function cardLocked(){
+  if (!card.due) return false;
+  var d = new Date(card.due);
+  return !isNaN(d.getTime()) && Date.now() > d.getTime();
+}
+function shutNow(g){
+  return startOf(g) != null ? gameClosed(g) : cardLocked();
+}
+
+/* The card is drawn once and then sits there. Left open across a kickoff it
+   would still show that game as open, and take a tap on it, so what is shut
+   is checked as the clock moves and again at the moment of the tap. */
+var lockTimer = null, lastShut = "";
+function shutSignature(){
+  return liveGames().map(function(g){ return shutNow(g) ? "1" : "0"; }).join("");
+}
+function watchKickoffs(){
+  stopWatchingKickoffs();
+  lastShut = shutSignature();
+  lockTimer = setInterval(function(){
+    if ($("view-picks").classList.contains("hide")) return;
+    var sig = shutSignature();
+    if (sig !== lastShut){ lastShut = sig; renderPicks(); }
+  }, 20000);
+}
+function stopWatchingKickoffs(){ if (lockTimer){ clearInterval(lockTimer); lockTimer = null; } }
+function catchUpOnKickoffs(){
+  if ($("view-picks").classList.contains("hide")) return;
+  var sig = shutSignature();
+  if (sig !== lastShut){ lastShut = sig; renderPicks(); }
+}
+
 function kickText(g){
   var t = startOf(g);
   if (t == null) return g.kick || "";
@@ -712,7 +744,7 @@ function renderPicks(){
   var list = $("gameList"); list.innerHTML = "";
   gs.forEach(function(g, i){
     var li = el("li","game");
-    var shut = perGame ? gameClosed(g) : locked;
+    var shut = shutNow(g);
     if (shut) li.classList.add("shut");
     var meta = el("div","game-meta");
     meta.appendChild(el("span","num", String(i+1)));
@@ -731,6 +763,12 @@ function renderPicks(){
       b.appendChild(el("span","tm", slot==="a" ? g.away : g.home));
       b.appendChild(el("span","ln", lineFor(g, slot)));
       b.addEventListener("click", function(){
+        if (shutNow(g)){            // it kicked off while this was on screen
+          lastShut = shutSignature();
+          renderPicks();
+          toast("That one's kicked off");
+          return;
+        }
         picks[i] = (picks[i] === slot) ? null : slot;
         submitted = false;
         savePicks();
@@ -1135,8 +1173,12 @@ function refreshOnReturn(){
   if (Date.now() - lastRead < 10000) return;
   refreshEntries(true);
 }
-document.addEventListener("visibilitychange", function(){ if (!document.hidden) refreshOnReturn(); });
-window.addEventListener("focus", refreshOnReturn);
+document.addEventListener("visibilitychange", function(){
+  if (document.hidden) return;
+  catchUpOnKickoffs();
+  refreshOnReturn();
+});
+window.addEventListener("focus", function(){ catchUpOnKickoffs(); refreshOnReturn(); });
 
 // picks read out of the chat, for anyone who never turned a card in
 function mergeEntries(list){
@@ -1439,6 +1481,7 @@ function show(which){
   } else {
     stopPolling();
     renderPicks();
+    watchKickoffs();
   }
 }
 
